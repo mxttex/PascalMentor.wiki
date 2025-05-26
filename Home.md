@@ -1,163 +1,167 @@
-# ***PascalMentor***
+## **PascalMentor**
 
-# **Scopo del Progetto**
+### **Scopo del Progetto**
 
-PascalMentor è una piattaforma progettata per offrire ripetizioni online, accessibile tramite un’app mobile sviluppata con Flutter e un sito web realizzato con VueJS. Il sistema prevede un’autenticazione con due ruoli distinti: studente e insegnante.  
- Gli insegnanti possono creare eventi con dettagli come orario, durata, materia e argomento, mentre gli studenti possono iscriversi a questi eventi. Al termine della lezione, gli studenti possono lasciare una recensione per l'insegnante, suggerendo miglioramenti e assegnando un voto. Questo meccanismo di feedback consente agli studenti di trovare gli insegnanti più preparati e adatti alle loro necessità.  
- Tutti i dati degli utenti sono archiviati in un database sicuro, con criptando le informazioni sensibili. È inoltre prevista l'integrazione di un chatbot per fornire assistenza in tempo reale.
+**PascalMentor** è una piattaforma progettata per offrire ripetizioni online, accessibile tramite un sito web realizzato con Vue.js. Il sistema prevede un’autenticazione con due ruoli distinti: **studente** e **insegnante**.
+
+Gli **insegnanti** possono creare eventi specificando orario, durata, materia e argomento. Gli **studenti** possono registrarsi a questi eventi e, al termine della lezione, lasciare una **recensione** che include un voto e un commento. Il sistema di feedback è ora pienamente implementato e permette una valutazione continua della qualità delle lezioni.
+
+Il sistema implementa anche:
+
+* **Login automatico** nella stessa sessione tramite cookie JWT.  
+* **Creazione e prenotazione completa** delle ripetizioni.  
+* Conservazione sicura dei dati degli utenti, con criptazione delle informazioni sensibili.  
+* Integrazione prevista di un chatbot per l’assistenza.
+
+---
 
 ## **Architettura, Framework Utilizzati e Linguaggi**
 
-### **Frontend (Web):**
+### **Frontend (Web)**
 
-* **VueJS**: Framework per creare il sito web.
+* **Vue.js**: Framework principale per l’interfaccia utente.  
+* **Bootstrap**: Per il design responsive.  
+* **Vue Router**: Per la navigazione in stile SPA (Single Page Application).
 
-* **Bootstrap**: Utilizzato per il layout responsive e lo stile delle pagine.
+### **Backend**
 
-* **VueRouter**: Gestisce la navigazione per rendere l’applicazione una Single Page Application.
-
-### **Frontend (Mobile):**
-
-* **Flutter**: Framework per lo sviluppo dell'app mobile, permettendo l'implementazione sia su Android che su iOS.
-
-### **Backend:**
-
-* **NodeJS**: Backend basato su JavaScript.
-
-* **Express**: Utilizzato per costruire le API.
-
-* **SQL Server**: Database relazionale scelto per la gestione dei dati.
-
-* **JSON Web Token (JWT)**: Per gestire l’autenticazione e la sicurezza degli utenti.
+* **Node.js** con **Express**: Per la creazione delle API REST.  
+* **SQL Server**: Database relazionale per memorizzare utenti, eventi e feedback.  
+* **JWT (JSON Web Token)**: Per autenticazione e autorizzazione.
 
 ## **Librerie Utilizzate**
 
-### **Frontend (Web):**
+### **Frontend (Web)**
 
-* **CryptoJS**: Per criptare la password dell'utente prima di salvarla nel database.
+* **CryptoJS**: Per l'hashing della password.  
+* **Bootstrap**: Per lo stile.  
+* **Vue Router**: Per la gestione delle rotte SPA.
 
-* **Bootstrap**: Per il design e layout responsivo.
+### **Backend**
 
-* **VueRouter**: Per gestire la navigazione e il routing dell’applicazione web.
-
-### **Frontend (Mobile):**
-
-* **Crypto**: Per criptare la password dell'utente.
-
-* **CoolAlert**: Per visualizzare avvisi e notifiche.
-
-* **Http**: Per inviare richieste di registrazione e login.
-
-### **Backend:**
-
-* **Express**: Per la gestione delle API e delle rotte.
-
-* **MSSQL**: Per connettersi al database e interagire con esso.
-
-* **CORS**: Per gestire le richieste provenienti da altre origini (Cross-Origin Resource Sharing).
-
-* **JWT (JSON Web Token)**: Per la gestione della sicurezza e dell'autenticazione.
+* **Express**: Per la definizione delle rotte.  
+* **MSSQL**: Per l'accesso al database.  
+* **CORS**: Per abilitare richieste cross-origin.  
+* **jsonwebtoken**: Per firmare e verificare token JWT.
 
 ## **Punti Salienti del Codice**
 
-Il codice e’ tutto visibile alla seguente repo → https://github.com/mxttex/PascalMentor.git
+### **Backend \- API Principali**
 
-### **Backend \- API**
+#### **POST `/api/register`**
 
-**POST /api/registerStudent**
+Registra un nuovo utente, salvando i dati nel database. La query SQL è diversa per studenti e insegnanti.
 
-* **Scopo**: Registra un nuovo studente nel database.
+#### **POST `/api/log`**
 
-* **Input**: Dati dello studente (nome, cognome, email, password, indirizzo, data di nascita).
+Verifica credenziali e crea un token JWT (valido per 168 ore), memorizzato come cookie HTTP-only.
 
-* **Processo**: I dati vengono salvati nel database tramite la funzione **AddNewStudent**.
+#### **GET `/api/seePersonalData`**
 
-* **Output**: Una risposta JSON con i dettagli dello studente registrato, oppure un errore.
+Recupera i dati personali dell’utente, validando il token ricevuto.
 
-**POST /api/registerTeacher**
+#### **POST `/api/createEvent`**
 
-* **Scopo**: Registra un nuovo insegnante nel database.
+Permette agli insegnanti di creare una nuova ripetizione. Salva i dati dell’evento nel database.
 
-* **Input**: Dati dell'insegnante (nome, cognome, email, password, data di nascita).
+#### **POST `/api/prenotaEvento`**
 
-* **Processo**: I dati vengono salvati nel database tramite la funzione **AddNewTeacher**.
+Permette agli studenti di prenotare una ripetizione. Collega l’utente all’evento nel database.
 
-* **Output**: Una risposta JSON con i dettagli dell'insegnante registrato, oppure un errore.
+#### **GET `/api/logout`**
 
-**POST /api/log**
+Cancella il cookie JWT per effettuare il logout.
 
-* **Scopo**: Effettua il login per studenti e insegnanti.
+#### **POST `/api/leaveFeedback`**
 
-* **Input**: Email e password.
+Permette agli studenti di lasciare una recensione con voto e commento per una lezione prenotata.
 
-* **Processo**: Verifica le credenziali tramite la funzione **TryToLog**. Se le credenziali sono valide, viene generato un token JWT, che ha una scadenza di 168 ore (1 settimana), e impostato come cookie HTTP-only.
+## **Frontend \- Componenti Vue.js**
 
-* **Output**: Successo: Tipo di utente (studente o insegnante) e ID utente. Errore: Messaggio di errore.
+### **`globalVariables.js`**
 
-**GET /api/seePersonalData**
-
-* **Scopo**: Recupera i dati personali dell'utente autenticato.
-
-* **Input**: Token JWT nel cookie.
-
-* **Processo**: Verifica il token tramite la funzione **verifyToken**. Se il token è valido, restituisce i dati dell'utente.
-
-* **Output**: I dati dell'utente autenticato, oppure un errore (401 \- Token non valido).
-
-**POST /api/createEvent**
-
-* **Scopo**: Crea un nuovo evento (ripetizione).
-
-* **Input**: Dettagli dell'evento (materia, data, orario, note, ecc.).
-
-* **Processo**: I dettagli dell'evento vengono salvati nel database tramite la funzione **CreateNewEvent**.
-
-* **Output**: Dettagli dell'evento creato, oppure un errore (400 \- Bad Request).
-
-**GET /api/logout**
-
-* **Scopo**: Effettua il logout dell'utente.
-
-* **Processo**: Rimuove il cookie contenente il token JWT.
-
-* **Output**: Stato 200 con il messaggio "Logout avvenuto con successo", oppure un errore (400 \- Bad Request).
-
-### **Frontend \- Vue.js**
-
-**File: globalVariables.js**  
- Questo file contiene variabili condivise tra i componenti Vue, gestendo informazioni comuni come le credenziali di accesso.
+Contiene le variabili condivise, tra cui URL API e dati utente.
 
 ### **Componenti principali:**
 
-* **LoginForm.vue**: Gestisce il login dell'utente. Invia una richiesta **POST** a **/api/log** con le credenziali inserite.
+* **`LoginForm.vue`**: Gestisce il login, con invio delle credenziali e gestione del token JWT.
 
-* **RegisterStudentForm.vue**: Gestisce la registrazione di uno studente. Invia una richiesta **POST** a **/api/registerStudent**.
+* **`RegisterUser.vue`**: Gestisce la registrazione degli utenti.
 
-* **RegisterTeacherForm.vue**: Gestisce la registrazione di un insegnante. Invia una richiesta **POST** a **/api/registerTeacher**.
+* **`Navbar.vue`**: Menu di navigazione dinamico, cambia in base al ruolo.
 
-* **Navbar.vue**: Barra di navigazione che cambia dinamicamente in base al ruolo dell'utente (studente o insegnante).
+* **`CreaEvento.vue`**: Permette agli insegnanti di creare eventi.
 
-* **CreaEvento.vue**: Permette agli insegnanti di creare eventi. Invia una richiesta **POST** a **/api/createEvent** con i dettagli dell'evento.
+* **`PersonalArea.vue`**: Visualizza i dati personali, con possibilità di logout.
 
-* **PersonalArea.vue**: Visualizza i dati dell'utente autenticato, ottenuti tramite una richiesta **GET** a **/api/seePersonalData**.
+* **`PrenotaRipetizione.vue`**: Permette agli studenti di prenotare eventi.
 
-* **Home.vue**: Pagina di benvenuto e punto di accesso alla piattaforma.
+* **`LeaveFeedback.vue`**: Consente agli studenti di lasciare recensioni per le lezioni seguite.
 
-### **Mobile \- Flutter**
+* **`Home.vue`**: Pagina di benvenuto.
 
-L'app mobile sviluppata con **Flutter** consente agli utenti di registrarsi, fare login e interagire con il backend. E’ ancora indietro dal punto dello sviluppo
+  ##  **View reali di PascalMentor**
 
-**File principali:**
+  ###  **`Home.vue`**
 
-* **main.dart**: Punto di ingresso dell'app, che definisce la navigazione tra le varie schermate come login, home per studenti e insegnanti.
+* **Contenuto reale**:  
+   Mostra il componente `<SeePersonalRipetitions />`.  
+* **Funzionalità**:  
+  * Visualizza la lista delle ripetizioni personali dell'utente autenticato (studente o insegnante).
 
-* **login\_page.dart**: Pagina iniziale per la selezione del ruolo (studente o insegnante) e per il login.
+* **Componenti usati**:  
+  * `SeePersonalRipetitions.vue`: mostra le lezioni prenotate o create.
 
-* **main\_studente.dart**: Home dello studente, con le funzionalità specifiche per gli studenti.
 
-* **main\_insegnante.dart**: Home dell'insegnante, con funzionalità per creare eventi e gestire la propria attività.
+  ###  **`SignInOrRegister.vue`**
 
-* **form\_registrazione\_studente.dart**: Form di registrazione per lo studente. Invia una richiesta **POST** a **/registerStudent**.
+* **Contenuto reale**:  
+   Gestisce l'alternanza tra login e registrazione tramite uno stato `action`.  
+* **Funzionalità**:  
+  * Visualizza alternativamente:  
+    * `LoginForm.vue`: per il login  
+    * `RegisterUser.vue`: per la registrazione  
+  * Usa la funzione `changeState` per passare da una schermata all'altra.
 
-* **form\_registrazione\_insegnante.dart**: Form di registrazione per l'insegnante. Invia una richiesta **POST** a **/registerTeacher**.
+  ###  **`BookRipetition.vue`**
+
+* **Contenuto reale**:  
+  * Effettua una `fetch` al backend per ottenere le ripetizioni disponibili.  
+  * Permette il filtro per materia (`selectedSubject`).  
+* **Funzionalità**:  
+  * Mostra una lista di lezioni disponibili da prenotare.  
+  * Usa il componente `RipetitionCard.vue` per ogni evento.  
+* **Componenti usati**:  
+  * `RipetitionCard.vue`: mostra dettagli dell’evento.
+
+### **`CreaEvento.vue`**
+
+* **Contenuto reale**:  
+  * Form per creare un nuovo evento da parte dell'insegnante.  
+  * I dati del form includono: materia, data, orario, note e numero massimo di partecipanti.  
+* **Funzionalità**:  
+  * Invia i dati al backend (`/api/createEvent`) al submit.  
+  * Precompila automaticamente il campo insegnante tramite `inject('userId')`.
+
+###  **`PersonalArea.vue`**
+
+* **Contenuto reale**:  
+  * Recupera i dati dell'utente autenticato dal backend (`seePersonalData`).  
+  * Visualizza il nome utente e le ripetizioni relative.  
+  * Implementa `onMounted()` per caricare i dati alla vista.  
+* **Funzionalità**:  
+  * Visualizza info personali (nome, ruolo, email).  
+  * Permette il logout.  
+* **Componenti usati**:  
+  * `SeePersonalRipetitions.vue`: lista delle ripetizioni personali.
+
+## **TODOs Aggiornati al 26/05/2025**
+
+✅ Login automatico nella stessa sessione  
+✅ Sistema di creazione e prenotazione ripetizioni  
+⏳ Sistema di feedback e recensioni  
+⬜ Integrazione del chatbot di assistenza  
+⬜ Rifinitura estetica e UI avanzata  
+⬜ Miglioramento UX nella gestione prenotazioni e calendario  
+🟥 Completamento App Mobile (molto probabilmente non verra’ implementata)
 
